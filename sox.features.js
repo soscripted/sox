@@ -1445,15 +1445,18 @@
       const MAX_PROCESSED_AT_ONCE = 20;
 
       sox.helpers.addAjaxListener('\/topbar\/inbox', () => {
-        const inboxDialog = document.getElementsByClassName(inboxClass)[0];
-        let eligibleElements = [...inboxDialog.querySelectorAll('.inbox-item')];
-        eligibleElements = eligibleElements.slice(0, MAX_PROCESSED_AT_ONCE);
+        // TODO: any way to avoid timeout? seems the element appears then disappears and re-appears?
+        setTimeout(() => {
+          const inboxDialog = document.getElementsByClassName(inboxClass)[0];
+          let eligibleElements = [...inboxDialog.querySelectorAll('.inbox-item')];
+          eligibleElements = eligibleElements.slice(0, MAX_PROCESSED_AT_ONCE);
 
-        const unprocessedElements = eligibleElements.filter(e => !e.classList.contains(PROCESSED_CLASS));
-        unprocessedElements.forEach(element => {
-          setAuthorName(element);
-          element.classList.add(PROCESSED_CLASS);
-        });
+          const unprocessedElements = eligibleElements.filter(e => !e.classList.contains(PROCESSED_CLASS));
+          unprocessedElements.forEach(element => {
+            setAuthorName(element);
+            element.classList.add(PROCESSED_CLASS);
+          });
+        }, 100)
       });
     },
 
