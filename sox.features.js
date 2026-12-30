@@ -442,7 +442,7 @@
       // Description: For changing the 'share' button link to the format [name](link)
 
       // Remove [] with () in title: https://github.com/soscripted/sox/issues/226, https://github.com/soscripted/sox/issues/292
-      const title = document.querySelector('.fs-headline1.fl1').innerText.replace(/\[(closed|duplicate)\]/g, '($1)');
+      const title = document.querySelector('#question-header a').innerText.replace(/\[(closed|duplicate)\]/g, '($1)');
       [...document.querySelectorAll('.js-share-link')].forEach(element => {
         element.addEventListener('click', () => {
           const $inputEl = element.parentElement.querySelector('.js-input');
