@@ -131,7 +131,7 @@
         [...document.getElementsByClassName('answercell')].forEach(cell => {
           const answerer = cell.querySelector('.post-signature:nth-last-of-type(1) a');
           if (!answerer) return; // e.g. in case of a deleted user
-          const answererId = answerer.href.match(/\d+/)[0];
+          const answererId = answerer.href.match('/users/([^/?#]+)')[1];
           const commentUsers = [...cell.parentElement.querySelectorAll('.comments .comment-user')];
 
           commentUsers.forEach(user => {
