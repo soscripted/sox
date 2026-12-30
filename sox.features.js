@@ -1809,7 +1809,8 @@
         [...document.querySelectorAll('.user-details a[href^="/users"]')].forEach(element => {
 
           const parentDiv = element.parentElement.parentElement;
-          const id = sox.helpers.getIDFromAnchor(element);
+          const id = element.href.match("/users/([^/?#]+)")[1];
+          console.log(id, userDetailsFromAPI)
           if (!id || !(userDetailsFromAPI[id] && !parentDiv.querySelector('.sox-last-seen'))) return;
 
           const lastSeenDate = new Date(userDetailsFromAPI[id].last_seen);
@@ -1835,53 +1836,65 @@
         $('time.timeago').timeago();
       }
 
-      function getIdsAndAddDetails(postAuthors) {
+      function processAPIResults(items, isUserId) {
+        const userDetailsFromAPI = {};
+        items.forEach((user) => {
+          const userIdOrName = isUserId ? user.user_id : user.link.split("/").at(-1);
+          userDetailsFromAPI[userIdOrName] = {
+            last_seen: user.last_access_date * 1000,
+            type: user.user_type,
+          };
+        });
+
+        sox.debug("quickAuthorInfo userDetailsFromAPI", userDetailsFromAPI);
+        addLastSeen(userDetailsFromAPI);
+
+        document.addEventListener("sox-new-comment", () => {
+          // make sure it doesn't disappear when adding a new comment!
+          addLastSeen(userDetailsFromAPI);
+        });
+      }
+
+      function getIdsAndAddDetails() {
+        const userIds = [];
+        const userNames = [];
+
         [...document.querySelectorAll('.user-details a[href^="/users"]')].forEach(anchor => {
           let userid, username;
 
           if (anchor) {
-            userid = sox.helpers.getIDFromAnchor(anchor);
+            userid = anchor.href.match('/users/([^/?#]+)')[1];
             username = anchor.innerText;
 
-            if (userid > 0) postAuthors[userid] = username;
+            if (isNaN(userid)) {
+              userNames.push(userid);
+            } else if (userid !== '-1') {
+              userIds.push(userid);
+            }
           } else {
             sox.loginfo('Could not find user user link for: ', this);
           }
         });
 
-        sox.helpers.getFromAPI({
-          endpoint: 'users',
-          ids: Object.keys(postAuthors),
-          sitename: sox.site.currentApiParameter,
-          filter: '!*MxL2H2Vp3iPIKLu',
-          sort: 'creation',
-          featureId: 'quickAuthorInfo',
-        }, items => {
-          const userDetailsFromAPI = {};
-          items.forEach(user => {
-            userDetailsFromAPI[user.user_id] = {
-              'last_seen': user.last_access_date * 1000,
-              'type': user.user_type,
-            };
+        [{ ids: userNames, isUserId: false }, { ids: userIds, isUserId: true }].forEach(({ ids, isUserId }) => {
+          sox.helpers.getFromAPI({
+            endpoint: 'users',
+            ids,
+            sitename: sox.site.currentApiParameter,
+            filter: 'Le2RqVH_R_YoDjw)MyaVVaUv5dWE9.M.DBT6dcGhUNhAz*MUFaCbQ9m4AmFE',
+            sort: 'creation',
+            featureId: 'quickAuthorInfo',
+          }, items => {
+            processAPIResults(items, isUserId)
           });
-
-          sox.debug('quickAuthorInfo userDetailsFromAPI', userDetailsFromAPI);
-          addLastSeen(userDetailsFromAPI);
-
-          document.addEventListener('sox-new-comment', () => { // make sure it doesn't disappear when adding a new comment!
-            addLastSeen(userDetailsFromAPI);
-          });
-        });
+        })
       }
 
-      // key: id, value :username
-      const postAuthors = {};
-
       window.addEventListener('sox-new-review-post-appeared', () => {
-        getIdsAndAddDetails(postAuthors);
+        getIdsAndAddDetails();
       });
 
-      getIdsAndAddDetails(postAuthors);
+      getIdsAndAddDetails();
     },
 
     hiddenCommentsIndicator: function() {

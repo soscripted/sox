@@ -178,7 +178,7 @@
         featureId,
         cacheDuration = 3, // Minutes to cache data for
       } = details;
-      const baseURL = 'https://api.stackexchange.com/2.2/';
+      const baseURL = 'https://api.stackexchange.com/2.3/';
       const queryParams = [];
 
       // Cache can only be used if the featureId and IDs (as an array) have been provided
